@@ -689,10 +689,13 @@ public final class SyncCoordinator {
     }
     isConnecting = true
     defer { isConnecting = false }
-    let check = await Self.check(entropy: entropy, folder: url)
+    let (check, subfolder) = await Self.locate(entropy: entropy, folder: url)
     switch check {
-    case .matches, .noSyncData:
+    case .matches:
       break
+    case .noSyncData:
+      folderProblem = String(localized: "“\(url.lastPathComponent)” has no sync data from your Mac. In iCloud Drive, choose the “\(Self.macFolderName)” folder.")
+      return false
     case .mismatch:
       folderProblem = String(localized: "This folder belongs to a different recovery phrase.")
       return false
@@ -713,8 +716,9 @@ public final class SyncCoordinator {
       let ghosts = SyncStopping.unique(replaced + LegacySyncPairing.retiring(directory: paths.sync), excluding: deviceId)
       try syncPrepareFresh(store: ProtectedLocalStore(directory: paths.sync), deviceId: deviceId, ghosts: ghosts)
       let pairing = SyncPairing(
-        deviceId: deviceId, deviceName: deviceName, folderBookmark: bookmark, folderName: url.lastPathComponent,
-        folderIdentity: SyncPairing.identity(of: url), ghosts: ghosts, expoSeen: LegacySyncPairing.expoStamp(directory: paths.sync))
+        deviceId: deviceId, deviceName: deviceName, folderBookmark: bookmark, folderName: subfolder ?? url.lastPathComponent,
+        folderIdentity: Self.identity(of: url, subfolder: subfolder), folderSubfolder: subfolder, ghosts: ghosts,
+        expoSeen: LegacySyncPairing.expoStamp(directory: paths.sync))
       try pairingStore.save(pairing)
       for id in stopped where id != deviceId { deleteSyncEntropy(deviceId: id) }
       SyncStopping.clear(directory: paths.sync)
@@ -737,16 +741,40 @@ public final class SyncCoordinator {
     syncCheckFolder(entropy: entropy, folder: CoordinatedSyncFolder(root: url))
   }
 
+  nonisolated static let macFolderName = "Ardia Sync"
+
+  @concurrent
+  nonisolated static func locate(entropy: Data, folder url: URL) async -> (FolderCheck, String?) {
+    let direct = syncCheckFolder(entropy: entropy, folder: CoordinatedSyncFolder(root: url))
+    guard direct == .noSyncData, let child = macFolderChild(in: url) else { return (direct, nil) }
+    let nested = syncCheckFolder(entropy: entropy, folder: CoordinatedSyncFolder(root: url, subfolder: child))
+    return nested == .noSyncData ? (direct, nil) : (nested, child)
+  }
+
+  nonisolated static func macFolderChild(in url: URL) -> String? {
+    let scoped = url.startAccessingSecurityScopedResource()
+    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+    guard url.lastPathComponent.caseInsensitiveCompare(macFolderName) != .orderedSame,
+      let names = try? FileManager.default.contentsOfDirectory(atPath: url.path(percentEncoded: false))
+    else { return nil }
+    return names.first { $0.caseInsensitiveCompare(macFolderName) == .orderedSame }
+  }
+
+  nonisolated static func identity(of url: URL, subfolder: String?) -> String {
+    SyncPairing.identity(of: subfolder.map { url.appending(path: $0, directoryHint: .isDirectory) } ?? url)
+  }
+
   private func reconnect(to url: URL, bookmark: Data, pairing: SyncPairing, entropy: Data) async -> Bool {
-    guard await Self.check(entropy: entropy, folder: url) == .matches else {
+    let (check, subfolder) = await Self.locate(entropy: entropy, folder: url)
+    guard check == .matches else {
       folderProblem = String(localized: "This folder doesn’t have your Mac’s sync data.")
       return false
     }
     var updated = pairing
     updated.folderBookmark = bookmark
-    updated.folderName = url.lastPathComponent
-    updated.folderIdentity = SyncPairing.identity(of: url)
-    updated.folderSubfolder = nil
+    updated.folderName = subfolder ?? url.lastPathComponent
+    updated.folderIdentity = Self.identity(of: url, subfolder: subfolder)
+    updated.folderSubfolder = subfolder
     try? pairingStore.save(updated)
     self.pairing = updated
     folderProblem = nil
@@ -757,13 +785,14 @@ public final class SyncCoordinator {
 
   private func changeFolder(to url: URL, bookmark: Data, pairing: SyncPairing, session: SyncClient) async -> Bool {
     guard let entropy = try? KeychainItem.readSyncEntropy(deviceId: pairing.deviceId) else { return false }
-    guard await Self.check(entropy: entropy, folder: url) == .matches else {
+    let (check, subfolder) = await Self.locate(entropy: entropy, folder: url)
+    guard check == .matches else {
       folderProblem = String(localized: "This folder doesn’t have your Mac’s sync data.")
       health = .folderProblem
       return false
     }
-    let folder = CoordinatedSyncFolder(root: url)
-    let identity = SyncPairing.identity(of: url)
+    let folder = CoordinatedSyncFolder(root: url, subfolder: subfolder)
+    let identity = Self.identity(of: url, subfolder: subfolder)
     do {
       try await session.session.changeFolder(folder: folder, folderIdentity: identity)
     } catch {
@@ -772,9 +801,9 @@ public final class SyncCoordinator {
     }
     var updated = pairing
     updated.folderBookmark = bookmark
-    updated.folderName = url.lastPathComponent
+    updated.folderName = subfolder ?? url.lastPathComponent
     updated.folderIdentity = identity
-    updated.folderSubfolder = nil
+    updated.folderSubfolder = subfolder
     try? pairingStore.save(updated)
     self.pairing = updated
     use(folder)

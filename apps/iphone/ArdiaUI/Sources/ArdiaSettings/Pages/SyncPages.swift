@@ -220,7 +220,7 @@ struct SyncConnectPage: View {
             }
           }
         }
-        SetupStep(number: 2, title: String(localized: "Choose the Ardia Sync Folder"), detail: progress.folderProblem ?? String(localized: "Choose the folder your Mac made in iCloud Drive."), progress: progress.phraseAdded ? .current : .upcoming) {
+        SetupStep(number: 2, title: String(localized: "Choose the Ardia Sync Folder"), detail: progress.folderProblem ?? String(localized: "In iCloud Drive, choose the “Ardia Sync” folder your Mac made."), progress: progress.phraseAdded ? .current : .upcoming) {
           if progress.phraseAdded {
             Button { actions.run(.chooseFolder) } label: {
               Text(progress.isConnecting ? String(localized: "Connecting…") : String(localized: "Choose Folder…"))
