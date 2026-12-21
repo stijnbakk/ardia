@@ -2,8 +2,10 @@
 import ArdiaDesign
 import ArdiaShell
 import SwiftUI
+import UIKit
 
 nonisolated public enum DuoEntry: Hashable, Sendable {
+  case start
   case browsing
   case deck
 }
@@ -19,8 +21,14 @@ public struct DuoSurface<Phone: View>: View {
     self.phone = phone()
   }
 
+  private var usesPad: Bool {
+    layout == .wide && space.hinge == .none && UIDevice.current.userInterfaceIdiom == .pad
+  }
+
   public var body: some View {
-    if layout.isDuo {
+    if usesPad {
+      PadBrowsing(entry: entry)
+    } else if layout.isDuo && entry != .start {
       DuoBrowsing(entry: entry)
     } else {
       phone

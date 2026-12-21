@@ -49,9 +49,10 @@ struct SearchStage: View {
     self.session = session
     self.rider = rider
     self.commandBar = commandBar
-    let page = session.anchor == .address ? model.selectedTab.flatMap { tab in
-      tab.hasPage ? SearchContext.CurrentPage(url: tab.url, title: tab.title, tabID: tab.id) : nil
-    } : nil
+    let page = model.selectedTab.flatMap { tab in
+      let opensOnPage = session.anchor == .address || (!session.query.isEmpty && session.query == tab.url)
+      return opensOnPage && tab.hasPage ? SearchContext.CurrentPage(url: tab.url, title: tab.title, tabID: tab.id) : nil
+    }
     _query = State(initialValue: SearchQuery(
       core: model.core,
       makeSettingsSearch: model.makeSettingsSearch,

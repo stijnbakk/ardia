@@ -189,7 +189,7 @@ struct DuoBrowsing: View {
   }
 }
 
-private struct DuoHandoff: View {
+struct DuoHandoff: View {
   let core: CoreTab
   let session: WebSession
 
@@ -223,6 +223,7 @@ struct DuoPageCard: View {
   let session: WebSession
   let edge: DuoMetrics.CardEdge
   let bottomInset: CGFloat
+  var topInset: CGFloat = DuoMetrics.toolbarClearance
   @Environment(\.colorScheme) private var scheme
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -248,7 +249,7 @@ struct DuoPageCard: View {
     let page = tab.state
     return ZStack {
       if tab.webView != nil {
-        WebPageView(tab: tab, topInset: DuoMetrics.toolbarClearance, bottomInset: 0)
+        WebPageView(tab: tab, topInset: topInset, bottomInset: 0)
           .id(page.isLoaded ? "loaded" : "unloaded")
       }
       if !page.hasPainted || page.isFloatingVideo || !page.isOnScreen, let image = session.snapshots.snapshot(for: core.id) {
@@ -257,7 +258,7 @@ struct DuoPageCard: View {
       }
       if let failure = page.failure {
         PageFailureView(failure: failure, isRetrying: page.isRetrying, retry: { tab.reload() }, visitAnyway: { tab.visitDespiteCertificate() })
-          .padding(.top, DuoMetrics.toolbarClearance)
+          .padding(.top, topInset)
           .padding(.bottom, bottomInset)
           .background(ColorRoles.canvasSurface.color)
       }
@@ -266,7 +267,7 @@ struct DuoPageCard: View {
           withAnimation(reduceMotion ? Motion.fade : Motion.depart.animation) { tab.answerSave(offer, save: choice ?? false) }
         }
         .frame(maxHeight: .infinity, alignment: .top)
-        .padding(.top, DuoMetrics.toolbarClearance + Spacing.tight)
+        .padding(.top, topInset + Spacing.tight)
         .transition(.opacity.combined(with: .offset(y: -18)))
       }
     }

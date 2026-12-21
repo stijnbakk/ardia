@@ -8,12 +8,15 @@ struct DuoSidebar: View {
   enum Variant {
     case overlay
     case panel
+    case docked
   }
 
   let variant: Variant
   let close: () -> Void
+  var hideSidebar: () -> Void = {}
   @Environment(AppModel.self) private var model
   @Environment(\.spaceDirectory) private var spaces
+  @Environment(\.spacesOverview) private var spacesOverview
   @Environment(\.tabCleanup) private var tabCleanup
   @Environment(\.tabGrouping) private var tabGrouping
   @Environment(\.colorScheme) private var scheme
@@ -22,6 +25,7 @@ struct DuoSidebar: View {
   @State private var loadedPinsSpaceID: String?
   @State private var chosenIncognito: Bool?
   @State private var sidebar = DuoSidebarState.shared
+  @State private var pad = PadLayoutState.shared
   @State private var groupEditor: DuoGroupEditor?
   @State private var groupName = ""
 
@@ -29,21 +33,29 @@ struct DuoSidebar: View {
 
   var body: some View {
     VStack(spacing: 0) {
-      header
-      DuoAddressField(page: selectedPage, incognito: incognito, leading: EmptyView(), layout: .sidebar, edit: editAddress)
+      if variant == .docked {
+        PadSidebarHeader(core: selectedCore, session: session, isSplit: pad.isSplit, hide: hideSidebar, split: toggleSplit)
+      } else {
+        header
+      }
+      addressRow
         .padding(.horizontal, DuoMetrics.sidebarPadding)
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
-          if variant == .overlay, !incognito, !visiblePins.isEmpty {
+          if variant != .panel, !incognito, !visiblePins.isEmpty {
             tiles
           }
-          Text("Today")
-            .textRole(.supporting).fontWeight(.medium)
-            .foregroundStyle(SemanticColor.supporting.scheme.style)
-            .padding(.leading, DuoMetrics.sidebarHeadingLead)
-            .padding(.top, DuoMetrics.sidebarHeadingTop)
-            .padding(.bottom, DuoMetrics.sidebarHeadingBottom)
-            .accessibilityAddTraits(.isHeader)
+          if variant == .docked {
+            Color.clear.frame(height: PadMetrics.listTop)
+          } else {
+            Text("Today")
+              .textRole(.supporting).fontWeight(.medium)
+              .foregroundStyle(SemanticColor.supporting.scheme.style)
+              .padding(.leading, DuoMetrics.sidebarHeadingLead)
+              .padding(.top, DuoMetrics.sidebarHeadingTop)
+              .padding(.bottom, DuoMetrics.sidebarHeadingBottom)
+              .accessibilityAddTraits(.isHeader)
+          }
           let tabs = listedTabs
           let byID = Dictionary(tabs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
           let groups = tabGrouping?.tabGroups(among: tabs.map(\.id)) ?? []
@@ -62,6 +74,9 @@ struct DuoSidebar: View {
       }
       .scrollBounceBehavior(.basedOnSize)
       .scrollIndicators(.hidden)
+      if variant == .docked {
+        dockedFooter
+      }
     }
     .background {
       if variant == .overlay {
@@ -71,7 +86,7 @@ struct DuoSidebar: View {
       }
     }
     .accessibilityElement(children: .contain)
-    .accessibilityLabel(variant == .overlay ? "Sidebar" : "Tabs")
+    .accessibilityLabel(variant == .panel ? "Tabs" : "Sidebar")
     .alert(groupEditor?.title ?? "", isPresented: groupEditorShown, presenting: groupEditor) { editor in
       TextField(TabGroupCopy.name, text: $groupName)
       Button(editor.confirm) { commit(editor) }
@@ -103,6 +118,11 @@ struct DuoSidebar: View {
   private var selectedPage: PageState? {
     guard let selected = model.selectedTab, selected.hasPage else { return nil }
     return session.existingTab(selected.id)?.state
+  }
+
+  private var selectedCore: CoreTab? {
+    guard let selected = model.selectedTab, selected.hasPage else { return nil }
+    return selected
   }
 
   private var listedTabs: [CoreTab] {
@@ -206,6 +226,9 @@ struct DuoSidebar: View {
 
   private var moreMenu: some View {
     Menu {
+      if variant == .docked, spacesOverview != nil {
+        Button(PadCopy.allSpaces, systemImage: "rectangle.3.group") { pad.setSpaces(true) }
+      }
       Button("Spaces", systemImage: "laptopcomputer") { present(.spaces) }
       Button("History", systemImage: "clock") { present(.library(.history)) }
       Button("Bookmarks", systemImage: "book") { present(.library(.bookmarks)) }
@@ -232,16 +255,24 @@ struct DuoSidebar: View {
     .accessibilityLabel("More")
   }
 
+  private var tilesPerRow: Int {
+    variant == .docked ? PadMetrics.tilesPerRow : DuoMetrics.sidebarTilesPerRow
+  }
+
+  private var tileHeight: CGFloat {
+    variant == .docked ? PadMetrics.tileHeight : DuoMetrics.sidebarTileHeight
+  }
+
   private var tiles: some View {
     let shown = visiblePins
-    let rows = stride(from: 0, to: shown.count, by: DuoMetrics.sidebarTilesPerRow).map {
-      Array(shown[$0..<min($0 + DuoMetrics.sidebarTilesPerRow, shown.count)])
+    let rows = stride(from: 0, to: shown.count, by: tilesPerRow).map {
+      Array(shown[$0..<min($0 + tilesPerRow, shown.count)])
     }
     return VStack(spacing: DuoMetrics.sidebarTileGap) {
       ForEach(rows, id: \.first?.id) { row in
         HStack(spacing: DuoMetrics.sidebarTileGap) {
           ForEach(row) { pin in tile(pin) }
-          if row.count < DuoMetrics.sidebarTilesPerRow {
+          ForEach(row.count..<tilesPerRow, id: \.self) { _ in
             Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
           }
         }
@@ -281,7 +312,7 @@ struct DuoSidebar: View {
       }
     }
     .frame(maxWidth: .infinity)
-    .frame(height: DuoMetrics.sidebarTileHeight)
+    .frame(height: tileHeight)
     .contentShape(.rect)
     .clarityGlass(GlassTokens.glass(clarity: clarity, interactive: true, tint: nil, incognito: incognito), clarity: clarity, in: .rect(cornerRadius: Radius.card, style: .continuous))
   }
@@ -371,11 +402,19 @@ struct DuoSidebar: View {
 
   private func row(_ tab: CoreTab, group: TabGroupEntry?, groups: [TabGroupEntry]) -> some View {
     let selected = tab.id == model.selectedTab?.id
+    let highlighted = selected || (variant == .docked && tab.id == session.companionTabID)
     let title = DuoTabTitle.title(tab)
+    let docked = variant == .docked
     return HStack(spacing: 0) {
       Button {
         close()
-        if !selected { model.selectTab(id: tab.id) } else if model.shell.surface != .browsing { model.send(.showSelectedTab(hasPage: tab.hasPage)) }
+        if docked {
+          pad.focus(tab, model: model, session: session)
+        } else if !selected {
+          model.selectTab(id: tab.id)
+        } else if model.shell.surface != .browsing {
+          model.send(.showSelectedTab(hasPage: tab.hasPage))
+        }
       } label: {
         HStack(spacing: DuoMetrics.sidebarRowGap) {
           Group {
@@ -399,9 +438,10 @@ struct DuoSidebar: View {
       .buttonStyle(.ardiaRow)
       .accessibilityLabel(title)
       .accessibilityValue(tab.isPrivate ? "Incognito, \(DuoTabTitle.host(tab.url) ?? "")" : DuoTabTitle.host(tab.url) ?? "")
-      .accessibilityAddTraits(selected ? .isSelected : [])
+      .accessibilityAddTraits(highlighted ? .isSelected : [])
+      .modifier(PadTabDrag(id: tab.id, enabled: docked))
       if selected {
-        Button("Close Tab", systemImage: "xmark") { model.closeTab(id: tab.id) }
+        Button("Close Tab", systemImage: "xmark") { closeTab(tab.id) }
           .labelStyle(.iconOnly)
           .font(.system(size: DuoMetrics.sidebarCloseGlyph, weight: .semibold))
           .foregroundStyle(SemanticColor.supporting.scheme.style)
@@ -411,15 +451,36 @@ struct DuoSidebar: View {
       }
     }
     .background {
-      if selected {
+      if highlighted {
         RoundedRectangle(cornerRadius: DuoMetrics.sidebarRowRadius, style: .continuous)
-          .fill(DuoInk.rowSelection(dark: scheme == .dark || incognito))
+          .fill(docked ? PadInk.rowSelected(dark: scheme == .dark) : DuoInk.rowSelection(dark: scheme == .dark || incognito))
+          .shadow(color: docked ? PadInk.rowShadow(dark: scheme == .dark) : .clear, radius: Spacing.tight, y: Spacing.micro)
       }
     }
     .frame(height: DuoMetrics.sidebarRowPitch)
     .contextMenu {
       groupMenu(tab, group: group, groups: groups)
-      Button("Close Tab", systemImage: "xmark", role: .destructive) { model.closeTab(id: tab.id) }
+      if docked { splitMenu(tab, selected: selected) }
+      Button("Close Tab", systemImage: "xmark", role: .destructive) { closeTab(tab.id) }
+    }
+  }
+
+  @ViewBuilder
+  private func splitMenu(_ tab: CoreTab, selected: Bool) -> some View {
+    if pad.isSplit {
+      Button(PadCopy.closeSplit, systemImage: "rectangle.split.2x1.slash") { pad.endSplit(session: session) }
+      Divider()
+    } else if !selected {
+      Button(PadCopy.openSplit, systemImage: "rectangle.split.2x1") { pad.split(with: tab, session: session) }
+      Divider()
+    }
+  }
+
+  private func closeTab(_ id: String) {
+    if variant == .docked {
+      pad.close(id, model: model, session: session)
+    } else {
+      model.closeTab(id: id)
     }
   }
 
@@ -441,6 +502,48 @@ struct DuoSidebar: View {
     }
     .buttonStyle(.ardiaRow)
     .accessibilityLabel(DuoTabTitle.newTab)
+  }
+
+  @ViewBuilder
+  private var addressRow: some View {
+    if variant == .docked {
+      HStack(spacing: PadMetrics.addressGap) {
+        DuoAddressField(page: selectedPage, incognito: incognito, leading: EmptyView(), layout: .docked, edit: editAddress)
+        PadToolButton(label: PadCopy.pageMenu, symbol: "ellipsis", enabled: model.selectedTab != nil) {
+          model.present(.pageMenu, from: .pageMenu)
+        }
+        .presentationSource(.pageMenu)
+      }
+    } else {
+      DuoAddressField(page: selectedPage, incognito: incognito, leading: EmptyView(), layout: .sidebar, edit: editAddress)
+    }
+  }
+
+  private var dockedFooter: some View {
+    HStack(spacing: PadMetrics.footerGap) {
+      if incognito {
+        Label("Incognito", systemImage: "eyeglasses")
+          .textRole(.label)
+          .labelStyle(.titleOnly)
+          .frame(maxWidth: .infinity, alignment: .leading)
+      } else if let spaces, spaces.spaces.count > 1 {
+        PadSpaceSegments(spaces: spaces.spaces, currentID: spaces.currentSpace?.id) { space in
+          guard space.id != spaces.currentSpace?.id else { return }
+          model.haptics.play(.selection)
+          spaces.selectSpace(id: space.id)
+        }
+      } else {
+        Spacer(minLength: 0)
+      }
+      incognitoSwitch
+      moreMenu
+    }
+    .padding(.horizontal, DuoMetrics.sidebarPadding)
+    .padding(.bottom, PadMetrics.sidebarBottom)
+  }
+
+  private func toggleSplit() {
+    pad.toggleSplit(focused: selectedCore, listed: listedTabs, model: model, session: session, incognito: incognito)
   }
 
   private func editAddress() {

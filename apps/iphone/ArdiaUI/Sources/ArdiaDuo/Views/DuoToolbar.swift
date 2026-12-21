@@ -90,6 +90,7 @@ struct DuoAddressField<Leading: View>: View {
   enum Layout {
     case toolbar
     case sidebar
+    case docked
   }
 
   let page: PageState?
@@ -100,11 +101,16 @@ struct DuoAddressField<Leading: View>: View {
   @Environment(\.glassClarity) private var clarity
 
   var body: some View {
-    HStack(spacing: layout == .toolbar ? DuoMetrics.addressGap : 0) {
+    HStack(spacing: layout == .toolbar ? DuoMetrics.addressGap : (layout == .docked ? PadMetrics.addressGap : 0)) {
       leading
       Button(action: edit) {
         HStack(spacing: Spacing.hairline + 2) {
-          if let page {
+          if layout == .docked {
+            Image(systemName: "magnifyingglass").font(.system(size: PadMetrics.addressGlyph, weight: .medium))
+            Text(page.map { $0.barHost.isEmpty ? PadCopy.search : $0.barHost } ?? PadCopy.search)
+              .fixedFont(.barHost)
+              .lineLimit(1)
+          } else if let page {
             if page.shownSecurity == .notSecure {
               Image(systemName: "exclamationmark.triangle.fill").font(.system(size: FaviconSize.bar - 3))
             }
@@ -117,29 +123,61 @@ struct DuoAddressField<Leading: View>: View {
           }
         }
         .foregroundStyle(page == nil ? .secondary : .primary)
-        .frame(maxWidth: layout == .sidebar ? .infinity : nil, alignment: .leading)
+        .frame(maxWidth: layout == .toolbar ? nil : .infinity, alignment: .leading)
         .frame(height: height)
-        .padding(.horizontal, layout == .sidebar ? DuoMetrics.sidebarFieldPadding : 0)
+        .padding(.horizontal, layout == .toolbar ? 0 : (layout == .docked ? PadMetrics.addressInset : DuoMetrics.sidebarFieldPadding))
         .contentShape(.rect)
       }
       .buttonStyle(.ardiaGlyphOnGlass)
-      .accessibilityLabel(page.map { $0.barHost.isEmpty ? DuoTabTitle.newTab : $0.spokenAddress } ?? DuoTabTitle.newTab)
+      .accessibilityLabel(accessibleTitle)
       .accessibilityHint("Edits the address.")
     }
     .padding(.leading, layout == .toolbar ? DuoMetrics.addressLead - DuoMetrics.addressSidebarInset : 0)
     .padding(.trailing, layout == .toolbar ? DuoMetrics.addressTrail : 0)
     .frame(height: height)
-    .clarityGlass(glass, clarity: clarity, in: shape)
+    .modifier(AddressSurface(docked: layout == .docked, glass: glass, clarity: clarity, shape: shape))
   }
 
-  private var height: CGFloat { layout == .toolbar ? DuoMetrics.addressHeight : DuoMetrics.sidebarFieldHeight }
+  private var accessibleTitle: String {
+    let empty = layout == .docked ? PadCopy.search : DuoTabTitle.newTab
+    guard let page else { return empty }
+    return page.barHost.isEmpty ? empty : page.spokenAddress
+  }
+
+  private var height: CGFloat {
+    switch layout {
+    case .toolbar: DuoMetrics.addressHeight
+    case .sidebar: DuoMetrics.sidebarFieldHeight
+    case .docked: PadMetrics.addressHeight
+    }
+  }
 
   private var shape: AnyShape {
-    layout == .toolbar ? AnyShape(.capsule) : AnyShape(.rect(cornerRadius: Radius.field, style: .continuous))
+    switch layout {
+    case .toolbar: AnyShape(.capsule)
+    case .sidebar: AnyShape(.rect(cornerRadius: Radius.field, style: .continuous))
+    case .docked: AnyShape(.rect(cornerRadius: PadMetrics.addressRadius, style: .continuous))
+    }
   }
 
   private var glass: Glass {
     GlassTokens.glass(clarity: clarity, interactive: true, tint: nil, incognito: incognito)
+  }
+}
+private struct AddressSurface: ViewModifier {
+  let docked: Bool
+  let glass: Glass
+  let clarity: GlassClarity
+  let shape: AnyShape
+  @Environment(\.colorScheme) private var scheme
+
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if docked {
+      content.background(PadInk.field(dark: scheme == .dark), in: shape)
+    } else {
+      content.clarityGlass(glass, clarity: clarity, in: shape)
+    }
   }
 }
 #endif

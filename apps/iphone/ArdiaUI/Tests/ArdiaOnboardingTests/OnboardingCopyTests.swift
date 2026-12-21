@@ -35,7 +35,7 @@ struct OnboardingCopyTests {
   }
 
   @Test func `user facing copy has no em dashes or straight apostrophes`() {
-    let copy = AllSetTips.tips(archive: .day) + DefaultBrowserCopy.steps + [SyncCopy.offer, SyncCopy.connected, DefaultBrowserCopy.title, DefaultBrowserCopy.subtitle]
+    let copy = AllSetTips.tips(archive: .day) + AllSetTips.tips(archive: .day, pad: true) + DefaultBrowserCopy.steps + [SyncCopy.offer, SyncCopy.connected, DefaultBrowserCopy.title, DefaultBrowserCopy.subtitle]
     for line in copy {
       #expect(!line.contains("\u{2014}"))
       #expect(!line.contains("'"))

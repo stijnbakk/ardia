@@ -22,6 +22,7 @@ struct OnboardingStage: View {
     ZStack {
       ForEach(layers) { layer in
         OnboardingStepView(step: layer.step, isLive: !layer.isLeaving)
+          .frame(maxWidth: PadMetrics.onboardingWidth)
           .offset(x: layer.exitOffset)
           .opacity(layer.isLeaving ? 0 : 1)
           .allowsHitTesting(!layer.isLeaving)

@@ -73,7 +73,7 @@ struct DuoMetricsTests {
     #expect(DuoMetrics.commandBarIgnoredEdges(in: ScreenSpace(safeInsets: Self.landscape.insets)) == .top)
     let safeWidth = Self.landscape.screen.width - Self.landscape.insets.leading - Self.landscape.insets.trailing
     let side = DuoMetrics.commandBarPlacement(availableWidth: safeWidth, safeTop: Self.landscape.insets.top, keyboardTop: DuoMetrics.commandBarKeyboardTop(height: Self.landscape.screen.height, lift: 21))
-    #expect(side == .init(top: 160, left: 16, width: 801, maxHeight: 464))
+    #expect(side == .init(top: 160, left: 76.5, width: 680, maxHeight: 464))
     #expect(DuoMetrics.commandBarPlacement(availableWidth: safeWidth, safeTop: Self.landscape.insets.top, keyboardTop: 100).maxHeight == 0)
   }
 

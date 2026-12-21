@@ -55,6 +55,7 @@ nonisolated public enum DuoMetrics {
   public static let panelTop: CGFloat = 16
   public static let commandTop: CGFloat = 127
   public static let commandMaxHeight: CGFloat = 484
+  public static let commandMaxWidth: CGFloat = 680
   public static let commandAboveKeyboard: CGFloat = 24
   public static let commandRestScale: CGFloat = 0.96
   public static let pageDim: Double = 0.12
@@ -173,10 +174,11 @@ nonisolated public enum DuoMetrics {
 
   public static func commandBarPlacement(availableWidth: CGFloat, safeTop: CGFloat, keyboardTop: CGFloat, stageTop: CGFloat = 0) -> CommandBarPlacement {
     let top = cardTop(safeTop: safeTop) + commandTop - stageTop
+    let width = min(max(availableWidth - Spacing.page * 2, 0), commandMaxWidth)
     return CommandBarPlacement(
       top: top,
-      left: Spacing.page,
-      width: max(availableWidth - Spacing.page * 2, 0),
+      left: max((availableWidth - width) / 2, 0),
+      width: width,
       maxHeight: max(min(commandMaxHeight, keyboardTop - top - commandAboveKeyboard), 0)
     )
   }

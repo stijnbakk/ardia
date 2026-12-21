@@ -1,5 +1,7 @@
 import ArdiaDeck
+import ArdiaDuo
 import SwiftUI
+import UIKit
 
 struct BrowserCommands: Commands {
   let keys: BrowserKeyCommands
@@ -17,6 +19,15 @@ struct BrowserCommands: Commands {
     CommandGroup(after: .toolbar) {
       button(.reload)
       button(.showAllTabs)
+      if UIDevice.current.userInterfaceIdiom == .pad {
+        Divider()
+        Button("Toggle Sidebar") { PadLayoutState.shared.toggleSidebar() }
+          .keyboardShortcut("s", modifiers: .command)
+        Button("Toggle Split View") { PadLayoutState.shared.requestSplitToggle() }
+          .keyboardShortcut("\\", modifiers: [.command, .option])
+        Button("Show All Spaces") { PadLayoutState.shared.setSpaces(!PadLayoutState.shared.showsSpaces) }
+          .keyboardShortcut("s", modifiers: [.command, .shift])
+      }
     }
     CommandMenu("History") {
       button(.back)

@@ -17,6 +17,7 @@ public final class WebSession {
   public let snapshots: TabSnapshotStore
   public let downloads: DownloadCenter
   public private(set) var liveTabID: String?
+  public private(set) var companionTabID: String?
   public private(set) var revision = 0
   public private(set) var mediaRevision = 0
   public internal(set) var peek: PagePeek?
@@ -154,7 +155,7 @@ public final class WebSession {
     if let peek, peek.sourceID != core.id { closePeek() }
     let next = tab(for: core)
     if liveTabID != core.id {
-      liveTab?.park()
+      if liveTabID != companionTabID { liveTab?.park() }
       liveTabID = core.id
     }
     liveOwnerID = owner
@@ -163,6 +164,24 @@ public final class WebSession {
     prefetchNeighbours(of: core)
     revision &+= 1
     return next
+  }
+
+  @discardableResult
+  public func showCompanion(_ core: CoreTab) -> WebTab {
+    let next = tab(for: core)
+    if let previous = companionTabID, previous != core.id, previous != liveTabID { tabs[previous]?.park() }
+    companionTabID = core.id
+    next.makeLive()
+    enforceLoadedLimit()
+    revision &+= 1
+    return next
+  }
+
+  public func clearCompanion() {
+    guard let id = companionTabID else { return }
+    companionTabID = nil
+    if id != liveTabID { tabs[id]?.park() }
+    revision &+= 1
   }
 
   private func prefetchNeighbours(of core: CoreTab) {
@@ -185,6 +204,7 @@ public final class WebSession {
       snapshots.remove(id)
       sessions.remove(id)
       if liveTabID == id { liveTabID = nil }
+      if companionTabID == id { companionTabID = nil }
     }
     if let peek, !alive.contains(peek.sourceID) { closePeek() }
     if !snapshot.tabs.contains(where: \.isPrivate) { endPrivateSession() }
@@ -198,12 +218,12 @@ public final class WebSession {
 
   public func didReceiveMemoryWarning() {
     let kept = mediaKeptTabIDs
-    for tab in tabs.values where tab.id != liveTabID && !kept.contains(tab.id) && tab.webView != nil {
+    for tab in tabs.values where tab.id != liveTabID && tab.id != companionTabID && !kept.contains(tab.id) && tab.webView != nil {
       tab.unload()
     }
     warming?.cancel()
     warmView = nil
-    snapshots.trimMemory(keeping: Set([liveTabID].compactMap(\.self)))
+    snapshots.trimMemory(keeping: Set([liveTabID, companionTabID].compactMap(\.self)))
   }
 
   private func appWillResignActive() {
@@ -342,7 +362,7 @@ public final class WebSession {
   }
 
   private func enforceLoadedLimit() {
-    let kept = mediaKeptTabIDs.union([liveTabID].compactMap(\.self))
+    let kept = mediaKeptTabIDs.union([liveTabID, companionTabID].compactMap(\.self))
     let loaded = tabs.values.filter { $0.webView != nil && !kept.contains($0.id) }.sorted { $0.lastShown < $1.lastShown }
     let excess = loaded.count - (Self.loadedLimit - kept.count)
     guard excess > 0 else { return }

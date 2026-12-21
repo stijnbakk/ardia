@@ -155,6 +155,7 @@ struct ArdiaApp: App {
             .environment(\.pageMenuSource, live?.pageMenu)
             .environment(\.designSystemGallery, BuildFlags.isTestBuild ? .designSystemGallery : nil)
             .environment(\.spaceDirectory, spaces)
+            .spacesOverviewProvider()
             .environment(\.tabCleanup, deck.deck)
             .environment(\.tabGrouping, deck.deck)
             .environment(\.duoPageEdge, duoPageEdge)
@@ -200,7 +201,7 @@ private struct LiveStart: View {
 
 extension ShellFeatures {
   static let ardia = ShellFeatures(
-    start: { AnyView(LiveStart()) },
+    start: { AnyView(DuoSurface(.start) { LiveStart() }) },
     browsing: { AnyView(DuoSurface(.browsing) { BrowsingRoot() }) },
     deck: { AnyView(DuoSurface(.deck) { DeckRoot() }) },
     search: { AnyView(SearchRoot()) },
