@@ -74,7 +74,7 @@ struct HistoryRow: View {
     }
     .buttonStyle(.ardiaRow)
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text("\(visit.displayTitle), \(visit.host), \(time), \(visit.fromThisDevice ? String(localized: "This iPhone") : String(localized: "Another Device"))"))
+    .accessibilityLabel(Text("\(visit.displayTitle), \(visit.host), \(time), \(visit.fromThisDevice ? String(localized: "This \(DeviceName.current)") : String(localized: "Another Device"))"))
     .accessibilityAddTraits(.isButton)
     .linkMenu(title: visit.displayTitle, url: visit.url, host: visit.host, open: onOpen) {
       Divider()

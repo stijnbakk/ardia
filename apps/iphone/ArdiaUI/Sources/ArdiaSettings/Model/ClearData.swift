@@ -1,3 +1,4 @@
+import ArdiaDesign
 import Foundation
 
 nonisolated public enum ClearRange: String, CaseIterable, Hashable, Sendable, Identifiable {
@@ -92,7 +93,7 @@ nonisolated public enum ClearDataCopy {
     if choice.isEmpty { return String(localized: "Choose what to clear.") }
     var lines: [String] = []
     if choice.history {
-      lines.append(syncs ? String(localized: "History clears from this iPhone. Your Mac’s history stays on your Mac.") : String(localized: "History clears from this iPhone."))
+      lines.append(syncs ? String(localized: "History clears from this \(DeviceName.current). Your Mac’s history stays on your Mac.") : String(localized: "History clears from this \(DeviceName.current)."))
     }
     lines.append(choice.cookies ? String(localized: "Clearing cookies signs you out of websites.") : String(localized: "You’ll stay signed in to websites."))
     return lines.joined(separator: " ")

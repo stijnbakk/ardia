@@ -28,13 +28,13 @@ nonisolated public enum SettingsCopy {
   }
 
   public static func syncHero(_ sync: SyncSummary) -> StatusLine {
-    sync.isEnabled || sync.attention != .none ? syncRow(sync) : StatusLine(String(localized: "Share tabs between your Mac and iPhone."))
+    sync.isEnabled || sync.attention != .none ? syncRow(sync) : StatusLine(String(localized: "Share tabs between your Mac and \(DeviceName.current)."))
   }
 
   public static func passwordsReady(_ state: PasswordsState) -> String {
-    if state.leftOnPhone { return String(localized: "Passwords are still on this iPhone. Remove them in Sync settings.") }
+    if state.leftOnPhone { return String(localized: "Passwords are still on this \(DeviceName.current). Remove them in Sync settings.") }
     if state.saveFailed { return String(localized: "Ardia couldn’t save this setting, so filling is still off. Try again.") }
-    if state.needsPasscode { return String(localized: "Set a passcode on this iPhone to fill passwords.") }
+    if state.needsPasscode { return String(localized: "Set a passcode on this \(DeviceName.current) to fill passwords.") }
     if state.lockUnavailable { return String(localized: "Face ID and your passcode can’t be checked right now. Try again later.") }
     return ""
   }

@@ -1,3 +1,4 @@
+import ArdiaDesign
 import CryptoKit
 import Foundation
 
@@ -20,7 +21,7 @@ nonisolated public enum FilterListRefusal: Error, Hashable, Sendable {
     case .tooMany: String(localized: "Remove a list you added before adding another.")
     case .tooLarge: String(localized: "This list is too large for Ardia to use.")
     case .notAFilterList: String(localized: "This doesn’t look like a filter list. Check the address and try again.")
-    case .offline: String(localized: "Your iPhone isn’t connected to the internet.")
+    case .offline: String(localized: "Your \(DeviceName.current) isn’t connected to the internet.")
     case .timedOut: String(localized: "The server took too long to respond. Try again later.")
     case .cannotFindHost: String(localized: "The server can’t be found. Check the address and try again.")
     case .unreachable: String(localized: "This list couldn’t be downloaded. Try again later.")

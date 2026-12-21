@@ -1,3 +1,4 @@
+import ArdiaDesign
 import AppIntents
 import Foundation
 
@@ -26,7 +27,7 @@ public nonisolated enum IntentFailure: Error, Hashable, CustomLocalizedStringRes
     case .summaryUnavailable(let message): "\(message)"
     case .needsSync: "Sync With Your Mac to add bookmarks."
     case .bookmarkNotSaved: "Ardia couldn’t save that bookmark. Try again."
-    case .spaceGone: "That Space isn’t on this iPhone anymore."
+    case .spaceGone: "That Space isn’t on this \(DeviceName.current) anymore."
     case .historyNotCleared: "Ardia couldn’t clear your history. Try again."
     case .emptyPhrase: "Say or type what to find."
     }

@@ -1,3 +1,4 @@
+import ArdiaDesign
 import Foundation
 
 nonisolated public enum DownloadIndicatorState: Hashable, Sendable {
@@ -88,7 +89,7 @@ nonisolated public enum DownloadFailureReason: String, Hashable, Sendable, CaseI
     case .tooManyRedirects: String(localized: "The site kept redirecting.")
     case .unsupported: String(localized: "Ardia can’t save this kind of link.")
     case .cannotWrite: String(localized: "Ardia couldn’t write it to Downloads.")
-    case .outOfSpace: String(localized: "Your phone is out of space.")
+    case .outOfSpace: String(localized: "Your \(DeviceName.current) is out of space.")
     case .cancelled: ""
     }
   }

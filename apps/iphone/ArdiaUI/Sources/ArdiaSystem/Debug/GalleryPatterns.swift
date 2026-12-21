@@ -32,7 +32,7 @@ struct GalleryPatterns: View {
         .tint(ColorRoles.settingsSwitchTint)
         .frame(minHeight: HitTarget.minimum)
       }
-      Text("Tabs you open on this iPhone appear on your Mac.")
+      Text("Tabs you open on this \(DeviceName.current) appear on your Mac.")
         .textRole(.caption)
         .foregroundStyle(SemanticColor.supporting.scheme.style)
     }

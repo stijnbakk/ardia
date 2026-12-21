@@ -44,9 +44,9 @@ struct SyncPage: View {
         Section {
           SettingsActionRow(title: String(localized: "Remove Passwords"), systemImage: "trash.fill", role: .destructive) { actions.run(.removePasswordsFromPhone) }
         } header: {
-          Text("Passwords Are Still on This iPhone")
+          Text("Passwords Are Still on This \(DeviceName.current)")
         } footer: {
-          Text("Ardia couldn’t remove your Mac’s passwords from this iPhone. Try again.")
+          Text("Ardia couldn’t remove your Mac’s passwords from this \(DeviceName.current). Try again.")
             .textRole(.tiny)
         }
       }
@@ -67,7 +67,7 @@ struct SyncPage: View {
         Section {
           SettingsPageLink(page: .syncConnect, title: String(localized: "Connect Again"))
         } footer: {
-          Text("Your tabs stay on this iPhone.")
+          Text("Your tabs stay on this \(DeviceName.current).")
             .textRole(.tiny)
         }
       case .none, .stalled:
@@ -142,7 +142,7 @@ struct SyncPage: View {
       }
       .buttonStyle(.ardiaRow)
     } header: {
-      Text("This iPhone")
+      Text("This \(DeviceName.current)")
     } footer: {
       Text("Shown on your Mac. Encrypted so only your devices can read it.")
         .textRole(.tiny)
@@ -155,7 +155,7 @@ struct SyncPage: View {
           Text("To sync again, you’ll need your Mac’s code or your recovery phrase.")
         }
     } footer: {
-      Text("This iPhone stops syncing. Its tabs stay here.")
+      Text("This \(DeviceName.current) stops syncing. Its tabs stay here.")
         .textRole(.tiny)
     }
   }
@@ -231,7 +231,7 @@ struct SyncConnectPage: View {
           }
         }
       } footer: {
-        Text("Your recovery phrase stays in this iPhone’s Keychain.")
+        Text("Your recovery phrase stays in this \(DeviceName.current)’s Keychain.")
           .textRole(.tiny)
       }
     }
@@ -364,7 +364,7 @@ struct ScannerCover: View {
           if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
         }
       case .unavailable:
-        message(String(localized: "Can’t Scan on This iPhone"), detail: String(localized: "Enter the recovery phrase from your Mac instead."), systemImage: "camera", action: SettingsCopy.enterRecoveryPhrase, run: enterPhrase)
+        message(String(localized: "Can’t Scan on This \(DeviceName.current)"), detail: String(localized: "Enter the recovery phrase from your Mac instead."), systemImage: "camera", action: SettingsCopy.enterRecoveryPhrase, run: enterPhrase)
       }
     }
     .overlay(alignment: .topLeading) {

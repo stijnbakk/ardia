@@ -1,3 +1,4 @@
+import ArdiaDesign
 import Foundation
 
 nonisolated public enum SyncAttention: Hashable, Sendable {
@@ -46,7 +47,7 @@ nonisolated public struct SyncSummary: Hashable, Sendable {
   public var devices: [SyncDeviceRow]
   public var passwordsLeftOnPhone: Bool
 
-  public init(isEnabled: Bool = false, attention: SyncAttention = .none, statusText: String = "", hasOversized: Bool = false, deviceName: String = "iPhone", folderName: String? = nil, devices: [SyncDeviceRow] = [], passwordsLeftOnPhone: Bool = false) {
+  public init(isEnabled: Bool = false, attention: SyncAttention = .none, statusText: String = "", hasOversized: Bool = false, deviceName: String = DeviceName.current, folderName: String? = nil, devices: [SyncDeviceRow] = [], passwordsLeftOnPhone: Bool = false) {
     self.isEnabled = isEnabled
     self.attention = attention
     self.statusText = statusText

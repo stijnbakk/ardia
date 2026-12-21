@@ -38,7 +38,7 @@ nonisolated public enum DeviceKind: Hashable, Sendable {
 
   var place: String {
     switch self {
-    case .phone: String(localized: "On your iPhone")
+    case .phone: String(localized: "On your \(DeviceName.current)")
     case .laptop, .desktop: String(localized: "On your Mac")
     }
   }
@@ -230,8 +230,8 @@ nonisolated public enum SyncAttention: Hashable, Sendable {
   public var message: String {
     switch self {
     case .folderMissing: "Ardia can’t find the sync folder."
-    case .locked: "Unlock your iPhone to sync."
-    case .conflict: "Your Mac and iPhone disagree about some changes."
+    case .locked: "Unlock your \(DeviceName.current) to sync."
+    case .conflict: "Your Mac and \(DeviceName.current) disagree about some changes."
     case .storageFull: "Your iCloud storage is full."
     case .offline: "You’re offline. Changes sync when you’re back online."
     }

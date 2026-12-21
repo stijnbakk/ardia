@@ -149,7 +149,7 @@ struct WhatsSentPage: View {
   var body: some View {
     Form {
       Section(String(localized: "With Everything")) {
-        Text("A random ID from this iPhone, plus the app and iOS versions.")
+        Text("A random ID from this \(DeviceName.current), plus the app and iOS versions.")
           .textRole(.tiny)
       }
       Section(String(localized: "Usage")) {

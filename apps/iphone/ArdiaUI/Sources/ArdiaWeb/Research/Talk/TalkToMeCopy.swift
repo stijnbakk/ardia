@@ -1,3 +1,4 @@
+import ArdiaDesign
 import Foundation
 
 nonisolated public enum TalkToMeDownload: Equatable, Sendable {
@@ -10,7 +11,7 @@ nonisolated public enum TalkToMeDownload: Equatable, Sendable {
 
 nonisolated public enum TalkToMeCopy {
   public static func footer(isOn: Bool, download: TalkToMeDownload) -> String {
-    var parts = [String(localized: "When an answer is done, the bar at its end plays it out loud, or hold your iPhone to your ear to listen. Phonon, an on-device voice, speaks it on this iPhone, and nothing you hear leaves it.")]
+    var parts = [String(localized: "When an answer is done, the bar at its end plays it out loud, or hold your iPhone to your ear to listen. Phonon, an on-device voice, speaks it on this \(DeviceName.current), and nothing you hear leaves it.")]
     switch download {
     case .ready:
       break

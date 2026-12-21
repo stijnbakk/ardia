@@ -225,7 +225,7 @@ struct ExperimentalPage: View {
         Section {
           SettingToggle(.pinchToSummarize, isOn: services.binding(.pageSummaries))
         } footer: {
-          Text("Pinch in to summarize a page on this iPhone.")
+          Text("Pinch in to summarize a page on this \(DeviceName.current).")
             .textRole(.tiny)
         }
       }

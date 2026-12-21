@@ -1,3 +1,4 @@
+import ArdiaDesign
 import Foundation
 
 nonisolated public struct PageFailure: Hashable, Sendable {
@@ -86,7 +87,7 @@ nonisolated public struct PageFailure: Hashable, Sendable {
     }
     switch code {
     case NSURLErrorNotConnectedToInternet, NSURLErrorDataNotAllowed, NSURLErrorInternationalRoamingOff:
-      return PageFailure(kind: .offline, title: couldNotLoadTitle, message: String(localized: "Your iPhone isn’t connected to the internet."), failingURL: failingURL)
+      return PageFailure(kind: .offline, title: couldNotLoadTitle, message: String(localized: "Your \(DeviceName.current) isn’t connected to the internet."), failingURL: failingURL)
     case NSURLErrorCannotFindHost, NSURLErrorDNSLookupFailed:
       return network(String(localized: "The server can’t be found. Check the address and try again."), failingURL)
     case NSURLErrorTimedOut:

@@ -36,8 +36,8 @@ struct BrowseForMeSettingsView: View {
       Section {
         Label {
           Text(account.isConnected
-            ? String(localized: "Answers come from your ChatGPT plan. When it can’t answer, Apple Intelligence writes them on this iPhone.")
-            : String(localized: "Answers are written on this iPhone by Apple Intelligence. Without it, Browse for Me quotes key lines from the pages, or uses your ChatGPT Plus or Pro plan."))
+            ? String(localized: "Answers come from your ChatGPT plan. When it can’t answer, Apple Intelligence writes them on this \(DeviceName.current).")
+            : String(localized: "Answers are written on this \(DeviceName.current) by Apple Intelligence. Without it, Browse for Me quotes key lines from the pages, or uses your ChatGPT Plus or Pro plan."))
             .textRole(.supporting)
             .foregroundStyle(SemanticColor.supporting.scheme.style)
         } icon: {
@@ -71,7 +71,7 @@ struct BrowseForMeSettingsView: View {
           Button(String(localized: "Check Usage")) { openLink(ChatGPTAccount.usageURL) }
           Button(String(localized: "Disconnect ChatGPT"), role: .destructive) { confirmsDisconnect = true }
         } footer: {
-          Text("Your search and the text of the pages it read go straight from this iPhone to OpenAI on your plan, never through a server of ours. Usage counts toward your ChatGPT limits.")
+          Text("Your search and the text of the pages it read go straight from this \(DeviceName.current) to OpenAI on your plan, never through a server of ours. Usage counts toward your ChatGPT limits.")
         }
       } else {
         Section {
@@ -84,7 +84,7 @@ struct BrowseForMeSettingsView: View {
               Text(problem)
                 .foregroundStyle(SemanticColor.destructive.scheme.style)
             }
-            Text("Needs ChatGPT Plus or Pro. Your search and the text of the pages it read go straight from this iPhone to OpenAI, never through a server of ours.")
+            Text("Needs ChatGPT Plus or Pro. Your search and the text of the pages it read go straight from this \(DeviceName.current) to OpenAI, never through a server of ours.")
           }
           .padding(.top, Spacing.tight)
         }
@@ -100,7 +100,7 @@ struct BrowseForMeSettingsView: View {
     .confirmationDialog(String(localized: "Disconnect ChatGPT?"), isPresented: $confirmsDisconnect, titleVisibility: .visible) {
       Button(String(localized: "Disconnect"), role: .destructive) { Task { await account.disconnect() } }
     } message: {
-      Text("Browse for Me goes back to answering with Apple Intelligence on this iPhone, where it’s available.")
+      Text("Browse for Me goes back to answering with Apple Intelligence on this \(DeviceName.current), where it’s available.")
     }
   }
 }
@@ -113,7 +113,7 @@ struct TalkToMeSections: View {
   var body: some View {
     Section {
       Toggle(String(localized: "Talk to Me"), isOn: Binding(get: { talk.isOn }, set: { talk.isOn = $0 }))
-        .accessibilityHint(Text("Reads Browse for Me answers aloud on this iPhone"))
+        .accessibilityHint(Text("Reads Browse for Me answers aloud on this \(DeviceName.current)"))
       if talk.isOn {
         downloadRow
       }

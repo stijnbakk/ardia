@@ -111,7 +111,7 @@ struct SearchStage: View {
         Task { await query.forget(text) }
       }
     } message: { text in
-      Text("“\(text)” will be removed from your history on this iPhone.")
+      Text("“\(text)” will be removed from your history on this \(DeviceName.current).")
     }
     .onAppear(perform: open)
     .onChange(of: session.query) { _, text in

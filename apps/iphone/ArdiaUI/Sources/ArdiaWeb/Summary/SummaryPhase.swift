@@ -1,3 +1,4 @@
+import ArdiaDesign
 import Foundation
 
 nonisolated public enum SummaryPhase: Hashable, Sendable {
@@ -53,7 +54,7 @@ nonisolated public enum SummaryUnavailable: Hashable, Sendable {
   public var title: String {
     switch self {
     case .turnedOff: String(localized: "Summaries Are Off")
-    case .deviceNotEligible: String(localized: "Not Available on This iPhone")
+    case .deviceNotEligible: String(localized: "Not Available on This \(DeviceName.current)")
     case .intelligenceOff: String(localized: "Apple Intelligence Is Off")
     case .modelNotReady: String(localized: "Getting Ready")
     case .noText: String(localized: "Nothing to Summarize")
@@ -64,7 +65,7 @@ nonisolated public enum SummaryUnavailable: Hashable, Sendable {
   public var message: String {
     switch self {
     case .turnedOff: String(localized: "Turn on Pinch to Summarize in Settings > General.")
-    case .deviceNotEligible: String(localized: "Summaries need an iPhone that supports Apple Intelligence.")
+    case .deviceNotEligible: String(localized: "Summaries need \(DeviceName.current) hardware that supports Apple Intelligence.")
     case .intelligenceOff: String(localized: "Turn on Apple Intelligence in Settings to summarize pages.")
     case .modelNotReady: String(localized: "Apple Intelligence is still downloading. Try again soon.")
     case .noText: String(localized: "There isn’t enough text on this page to summarize.")

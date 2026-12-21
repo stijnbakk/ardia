@@ -307,7 +307,7 @@ struct ResearchView: View {
         if session.phase == .done, session.writer == .excerpts, !chatGPT.isConnected {
           VStack(alignment: .leading, spacing: Spacing.tight) {
             ContinueWithChatGPTButton { session.rewrite() }
-            Text(chatGPT.problem ?? String(localized: "For a written answer, continue with ChatGPT Plus or Pro. Your search and the text of the pages go straight from this iPhone to OpenAI."))
+            Text(chatGPT.problem ?? String(localized: "For a written answer, continue with ChatGPT Plus or Pro. Your search and the text of the pages go straight from this \(DeviceName.current) to OpenAI."))
               .textRole(.caption)
               .foregroundStyle(chatGPT.problem == nil ? SemanticColor.supporting.color : SemanticColor.destructive.color)
           }
@@ -322,9 +322,9 @@ struct ResearchView: View {
     switch session.writer {
     case .onDevice:
       if session.chatGPTFellBack {
-        return prefix + String(localized: "ChatGPT couldn’t answer, so Apple Intelligence wrote this on your iPhone.")
+        return prefix + String(localized: "ChatGPT couldn’t answer, so Apple Intelligence wrote this on your \(DeviceName.current).")
       }
-      return prefix + String(localized: "Written on this iPhone by Apple Intelligence.")
+      return prefix + String(localized: "Written on this \(DeviceName.current) by Apple Intelligence.")
     case .chatGPT:
       return prefix + String(localized: "Written by ChatGPT on your plan from these pages.")
     case .excerpts:
@@ -370,11 +370,11 @@ struct ResearchView: View {
           .textRole(.body)
           .foregroundStyle(SemanticColor.supporting.scheme.style)
       }
-      Text("Continue with ChatGPT to use Browse for Me on this iPhone. It takes ChatGPT Plus or Pro.")
+      Text("Continue with ChatGPT to use Browse for Me on this \(DeviceName.current). It takes ChatGPT Plus or Pro.")
         .textRole(.body)
       VStack(alignment: .leading, spacing: Spacing.tight) {
         ContinueWithChatGPTButton { session.rewrite() }
-        Text(chatGPT.problem ?? String(localized: "Your search and the text of the pages go straight from this iPhone to OpenAI, never through a server of ours."))
+        Text(chatGPT.problem ?? String(localized: "Your search and the text of the pages go straight from this \(DeviceName.current) to OpenAI, never through a server of ours."))
           .textRole(.caption)
           .foregroundStyle(chatGPT.problem == nil ? SemanticColor.supporting.color : SemanticColor.destructive.color)
       }

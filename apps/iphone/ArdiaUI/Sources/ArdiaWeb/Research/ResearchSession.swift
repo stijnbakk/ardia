@@ -1,4 +1,5 @@
 #if canImport(WebKit) && canImport(AuthenticationServices)
+import ArdiaDesign
 import Foundation
 import Observation
 import FoundationModels
@@ -309,11 +310,11 @@ public final class ResearchSession: Identifiable {
   static func unavailableNote(_ availability: SystemLanguageModel.Availability) -> String? {
     switch availability {
     case .unavailable(.deviceNotEligible):
-      String(localized: "This iPhone can’t run Apple Intelligence.")
+      String(localized: "This \(DeviceName.current) can’t run Apple Intelligence.")
     case .unavailable(.appleIntelligenceNotEnabled):
-      String(localized: "Turn on Apple Intelligence in Settings to have this iPhone write answers.")
+      String(localized: "Turn on Apple Intelligence in Settings to have this \(DeviceName.current) write answers.")
     case .unavailable(.modelNotReady):
-      String(localized: "Apple Intelligence is still downloading to this iPhone. Browse again when it’s ready.")
+      String(localized: "Apple Intelligence is still downloading to this \(DeviceName.current). Browse again when it’s ready.")
     default:
       nil
     }

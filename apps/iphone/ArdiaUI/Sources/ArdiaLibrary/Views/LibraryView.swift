@@ -55,7 +55,7 @@ struct LibraryView: View {
       .confirmationDialog("Delete All Downloads?", isPresented: $confirmingDeleteDownloads, titleVisibility: .visible) {
         Button("Delete All", role: .destructive, action: deleteAllDownloads)
       } message: {
-        Text("The files are removed from this iPhone.")
+        Text("The files are removed from this \(DeviceName.current).")
       }
     }
     .onGeometryChange(for: CGFloat.self) { proxy in

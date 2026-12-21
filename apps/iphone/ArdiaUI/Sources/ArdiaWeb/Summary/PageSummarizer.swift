@@ -1,3 +1,4 @@
+import ArdiaDesign
 import Foundation
 import FoundationModels
 
@@ -47,7 +48,7 @@ public final class OnDeviceSummarizer: PageSummarizing {
         guard !PageSummaryOutline(text).isEmpty else { continue }
         return PageSummaryResult(
           text: text, writer: .onDevice,
-          note: String(localized: "Written on this iPhone by Apple Intelligence. Nothing left the phone.")
+          note: String(localized: "Written on this \(DeviceName.current) by Apple Intelligence. Nothing left this \(DeviceName.current).")
         )
       } catch {
         if Task.isCancelled { return nil }
@@ -55,7 +56,7 @@ public final class OnDeviceSummarizer: PageSummarizing {
         if !PageSummaryOutline(shown).isEmpty {
           return PageSummaryResult(
             text: shown, writer: .onDevice,
-            note: String(localized: "Apple Intelligence stopped before it finished, so this summary is incomplete. Nothing left the phone."),
+            note: String(localized: "Apple Intelligence stopped before it finished, so this summary is incomplete. Nothing left this \(DeviceName.current)."),
             isComplete: false
           )
         }
@@ -78,7 +79,7 @@ public final class OnDeviceSummarizer: PageSummarizing {
     case .unavailable(.modelNotReady):
       String(localized: "Apple Intelligence is still downloading. Until it’s ready, here are the page’s key lines.")
     default:
-      String(localized: "This iPhone can’t run Apple Intelligence, so here are the page’s key lines.")
+      String(localized: "This \(DeviceName.current) can’t run Apple Intelligence, so here are the page’s key lines.")
     }
   }
 }
